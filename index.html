@@ -1,0 +1,411 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Job Application Tracker</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+<!-- AUTHENTICATION -->
+<div id="authContainer" class="auth-container">
+    <div class="auth-card">
+        <div class="auth-brand">
+            <h1>JobTracker</h1>
+            <p>Manage your career journey</p>
+        </div>
+
+        <div id="loginForm">
+            <h2>Login</h2>
+
+            <form id="loginFormElement">
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="loginEmail" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="loginPassword" required>
+                </div>
+
+                <button type="submit" class="auth-btn">Login</button>
+            </form>
+
+            <p class="auth-switch">
+                Don't have an account?
+                <button type="button" id="showRegister">Register</button>
+            </p>
+        </div>
+
+        <div id="registerForm" hidden>
+            <h2>Create Account</h2>
+
+            <form id="registerFormElement">
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" id="registerName" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="registerEmail" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="registerPassword" required>
+                </div>
+
+                <button type="submit" class="auth-btn">Register</button>
+            </form>
+
+            <p class="auth-switch">
+                Already have an account?
+                <button type="button" id="showLogin">Login</button>
+            </p>
+        </div>
+
+        <p id="authMessage" class="auth-message"></p>
+    </div>
+</div>
+
+
+<!-- MAIN APPLICATION -->
+<div id="appContainer" class="app-container" hidden>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <div class="brand">
+            <h2>JobTracker</h2>
+            <p>Career Management System</p>
+        </div>
+
+        <nav class="navigation">
+            <a href="#dashboard" class="nav-link active" data-section="dashboard">Dashboard</a>
+            <a href="#applications" class="nav-link" data-section="applications">My Applications</a>
+            <a href="#addApplication" class="nav-link" data-section="addApplication">Add Application</a>
+            <a href="#analytics" class="nav-link" data-section="analytics">Analytics</a>
+            <a href="#profile" class="nav-link" data-section="profile">My Profile</a>
+            <a href="#settings" class="nav-link" data-section="settings">Settings</a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <button type="button" id="logoutBtn" class="logout-btn">Logout</button>
+        </div>
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <h1 id="pageTitle">Dashboard</h1>
+                <p id="todayDate"></p>
+            </div>
+
+            <div class="topbar-user">
+                Welcome, <span id="currentUserName">User</span>
+            </div>
+        </header>
+
+
+        <!-- DASHBOARD -->
+        <section id="dashboard" class="page-section active-section">
+
+            <div class="welcome-banner">
+                <h2>Welcome to JobTracker!</h2>
+                <p>Track your job applications and manage your career progress.</p>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h3>Total Applications</h3>
+                    <p id="totalApplications">0</p>
+                </div>
+
+                <div class="stat-card">
+                    <h3>Interviews</h3>
+                    <p id="interviews">0</p>
+                </div>
+
+                <div class="stat-card">
+                    <h3>Selected</h3>
+                    <p id="selected">0</p>
+                </div>
+
+                <div class="stat-card">
+                    <h3>Rejected</h3>
+                    <p id="rejected">0</p>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-header">
+                    <h2>Recent Applications</h2>
+                </div>
+
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Company</th>
+                                <th>Job Role</th>
+                                <th>Applied Date</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recentApplicationsBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- MY APPLICATIONS -->
+        <section id="applications" class="page-section">
+
+            <div class="section-toolbar">
+                <h2>My Applications</h2>
+                <input
+                    type="text"
+                    id="searchInput"
+                    class="search-input"
+                    placeholder="Search company or role..."
+                >
+            </div>
+
+            <div class="filter-toolbar">
+                <select id="statusFilter">
+                    <option value="All">All Status</option>
+                    <option value="Applied">Applied</option>
+                    <option value="Interview">Interview</option>
+                    <option value="Selected">Selected</option>
+                    <option value="Rejected">Rejected</option>
+                </select>
+            </div>
+
+            <div class="panel">
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Company</th>
+                                <th>Job Role</th>
+                                <th>Location</th>
+                                <th>Applied Date</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="applicationsTableBody"></tbody>
+                    </table>
+                </div>
+
+                <div class="table-footer">
+                    <span id="applicationCount">0 applications</span>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- ADD APPLICATION -->
+        <section id="addApplication" class="page-section">
+
+            <div class="form-panel">
+                <h2 id="formTitle">Add New Application</h2>
+
+                <form id="jobForm">
+                    <input type="hidden" id="jobId">
+
+                    <div class="form-grid">
+
+                        <div class="form-group">
+                            <label for="company">Company Name</label>
+                            <input
+                                type="text"
+                                id="company"
+                                placeholder="Enter company name"
+                                required
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label for="role">Job Role</label>
+                            <input
+                                type="text"
+                                id="role"
+                                placeholder="Enter job role"
+                                required
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label for="location">Location</label>
+                            <input
+                                type="text"
+                                id="location"
+                                placeholder="Enter job location"
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label for="appliedDate">Applied Date</label>
+                            <input
+                                type="date"
+                                id="appliedDate"
+                                name="appliedDate"
+                                required
+                            >
+                        </div>
+
+                        <div class="form-group full-width">
+                            <label for="status">Application Status</label>
+                            <select id="status" required>
+                                <option value="Applied">Applied</option>
+                                <option value="Interview">Interview</option>
+                                <option value="Selected">Selected</option>
+                                <option value="Rejected">Rejected</option>
+                            </select>
+                        </div>
+
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" id="submitJobBtn" class="primary-btn">
+                            Save Application
+                        </button>
+
+                        <button type="reset" id="cancelEditBtn" class="secondary-btn">
+                            Clear
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+
+        <!-- ANALYTICS -->
+        <section id="analytics" class="page-section">
+
+            <div class="analytics-grid">
+
+                <div class="chart-card">
+                    <h3>Application Status</h3>
+                    <div class="chart-container">
+                        <canvas id="statusChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="chart-card">
+                    <h3>Monthly Applications</h3>
+                    <div class="chart-container">
+                        <canvas id="monthlyChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="chart-card full-panel">
+                    <h3>Applications by Company</h3>
+                    <div class="chart-container">
+                        <canvas id="companyChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="chart-card full-panel">
+                    <h3>Dashboard Overview</h3>
+                    <div class="chart-container">
+                        <canvas id="dashboardChart"></canvas>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+
+        <!-- PROFILE -->
+        <section id="profile" class="page-section">
+
+            <div class="profile-card">
+                <h2>My Profile</h2>
+
+                <form id="profileForm">
+                    <div class="form-grid">
+
+                        <div class="form-group">
+                            <label for="profileName">Full Name</label>
+                            <input type="text" id="profileName" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="profileEmail">Email</label>
+                            <input type="email" id="profileEmail" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="profilePhone">Phone</label>
+                            <input type="tel" id="profilePhone">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="profileLocation">Location</label>
+                            <input type="text" id="profileLocation">
+                        </div>
+
+                        <div class="form-group full-width">
+                            <label for="profileSkills">Skills</label>
+                            <textarea id="profileSkills" placeholder="Enter your skills"></textarea>
+                        </div>
+
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="primary-btn">Save Profile</button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+
+        <!-- SETTINGS -->
+        <section id="settings" class="page-section">
+
+            <div class="panel">
+                <h2>Settings</h2>
+
+                <div class="form-actions">
+                    <button type="button" id="refreshBtn" class="secondary-btn">
+                        Refresh Applications
+                    </button>
+
+                    <button type="button" id="sortDateBtn" class="secondary-btn">
+                        Sort by Date
+                    </button>
+
+                    <button type="button" id="exportBtn" class="primary-btn">
+                        Export CSV
+                    </button>
+                </div>
+            </div>
+
+        </section>
+
+
+        <footer class="footer">
+            JobTracker - Job Application Management System
+        </footer>
+
+    </main>
+</div>
+
+
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+
+</body>
+</html>
